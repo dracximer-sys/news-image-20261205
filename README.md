@@ -27,15 +27,14 @@ A one-page newspaper front page, 1024×1024 PNG, summarising Saturday
 
 ## How it works
 
-`main.py` (Python 3.13, **standard library only** — `base64`,
-`binascii`, `os`, `struct`, `sys`, `tempfile`, `zlib`; no Pillow, no
+`main.py` (Python 3.13, **standard library only** — `binascii`,
+`os`, `struct`, `sys`, `tempfile`, `zlib`; no Pillow, no
 network, no third-party packages) writes `entry.png`. The picture is
 drawn from scratch by the renderer in the same file — a hand-drawn 5×7
-bitmap font, rectangles, lines and a sparkline — and the finished PNG
-is embedded in `main.py` as base64 so every run writes byte-identical
-output. If the embedded bytes ever fail to decode, the program
-re-renders the picture from scratch instead; if even that fails it
-writes a minimal valid PNG. It always exits 0 on success.
+bitmap font, rectangles, lines and a sparkline — and it is rendered
+from scratch on every run, so every run writes byte-identical
+output. If the render ever fails it writes a minimal valid PNG. It
+always exits 0 on success.
 
 Output path: `$MAKEFUN_OUTPUT_DIR/entry.png` when set, else
 `/output/entry.png` when `/output` exists and is writable, else
@@ -54,8 +53,8 @@ python3 main.py
   (`bb00a9d7741def16c889ac52f3832335438ecd8af9cec3cb25c85434501ac7be`).
 - Sandbox simulation: read-only copy of the repo, run as user `nobody`
   from `/` with no `MAKEFUN_OUTPUT_DIR` — exit 0, `entry.png` written.
-- Fallback test: corrupted base64 in a scratch copy — still exit 0
-  with a valid PNG.
+- Fallback test: `MAKEFUN_FORCE_FALLBACK=1` — still exit 0 with a
+  valid 1024×1024 PNG.
 - Image checks: 1024×1024, 28,366 bytes (≤ 1 MiB), valid PNG.
 - Read the rendered image back and checked every story, number and
   chart label for legibility; no text touches a box border.
